@@ -162,11 +162,11 @@ Both kinds are read from OpenGL inside `simulate_mcp`, not from the screen.
 - **Long steps:** one `step` call stops after about 60 seconds of computing. It
   reports `steps_done`, and can be called again to continue.
 - **Failed loads:** the current model stays loaded.
-- **Auto reload:** turn on "Auto reload" in the Option section of the left panel to
-  reload the model whenever an `.xml` file in the folder of the loaded model is
-  changed, added or removed. Subfolders and other files, such as meshes, are not
-  watched. Like the Reload button, this resets the simulation and keeps the
-  camera. It is off by default.
+- **Auto reload:** the model is reloaded whenever an `.xml` file in the folder of the
+  loaded model is changed, added or removed. Subfolders and other files, such as
+  meshes, are not watched. Like the Reload button, this resets the simulation and
+  keeps the camera. It is on by default; turn off "Auto reload" in the Option
+  section of the left panel to stop it.
 - **Closing:** closing the window disconnects the client, and disconnecting the
   client closes the window.
 

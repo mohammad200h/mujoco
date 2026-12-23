@@ -208,7 +208,7 @@ class McpAdapter : public mj::GlfwAdapter {
   std::shared_ptr<std::promise<Image>> capture_;
   bool                                 include_ui_   = false;
   bool                                 option_added_ = false;
-  int                                  auto_reload_  = 0;
+  int                                  auto_reload_  = 1;
 };
 
 //------------------------------------------- auto reload ------------------------------------------
