@@ -40,6 +40,7 @@ if(APPLE)
 endif()
 
 option(SIMULATE_BUILD_EXECUTABLE "Build the simulate executable binary." ON)
+option(SIMULATE_BUILD_MCP "Build simulate_mcp, the simulate executable with an MCP server." ON)
 option(SIMULATE_GLFW_DYNAMIC_SYMBOLS "Whether to resolve GLFW symbols dynamically." OFF)
 
 # Check if we are building as standalone project.
@@ -324,6 +325,39 @@ if(SIMULATE_BUILD_EXECUTABLE)
       COMMAND rm -rf
               $<TARGET_FILE_DIR:simulate>/../Frameworks/mujoco.framework/Versions/A/libmujoco.dylib
     )
+  endif()
+
+  # Build simulate_mcp: simulate with a Model Context Protocol server on stdin/stdout
+  if(SIMULATE_BUILD_MCP)
+    if(NOT TARGET nlohmann_json::nlohmann_json)
+      include(FetchContent)
+      set(JSON_BuildTests OFF CACHE INTERNAL "")
+      set(JSON_Install OFF CACHE INTERNAL "")
+      FetchContent_Declare(
+        nlohmann_json
+        GIT_REPOSITORY https://github.com/nlohmann/json.git
+        GIT_TAG 55f93686c01528224f448c19128836e7df245f72 # v3.12.0
+      )
+      FetchContent_MakeAvailable(nlohmann_json)
+    endif()
+
+    add_executable(simulate_mcp simulate_mcp.cc)
+    target_compile_options(simulate_mcp PRIVATE ${MUJOCO_SIMULATE_COMPILE_OPTIONS})
+    target_include_directories(
+      simulate_mcp PRIVATE $<TARGET_PROPERTY:lodepng,INTERFACE_INCLUDE_DIRECTORIES>
+    )
+    target_link_libraries(
+      simulate_mcp
+      PRIVATE libmujoco_simulate
+              mujoco::mujoco
+              glfw
+              nlohmann_json::nlohmann_json
+              Threads::Threads
+    )
+    if(APPLE)
+      target_link_libraries(simulate_mcp PRIVATE "-framework CoreVideo")
+    endif()
+    target_link_options(simulate_mcp PRIVATE ${MUJOCO_SIMULATE_LINK_OPTIONS})
   endif()
 
   # Do not install if macOS Bundles are created as RPATH is managed manually there.
